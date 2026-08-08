@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance System | Team Dashboard Shell</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              DEFAULT: '#4f46e5', // indigo-600
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            accent: {
+              DEFAULT: '#22d3ee', // cyan-400
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+            },
+            danger: {
+              DEFAULT: '#ef4444', // red-500
+              400: '#f87171',
+              500: '#ef4444',
+              600: '#dc2626',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & ReactDOM 18 & Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(79, 70, 229, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.6); }
+    
+    .glass-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-950 text-slate-100 selection:bg-cyan-400 selection:text-slate-950">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // --- Inline Crisp SVG Icons ---
+    const IconDashboard = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>;
+    const IconClock = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>;
+    const IconAnalytics = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>;
+    const IconUsers = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>;
+    const IconSettings = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>;
+    const IconMenu = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"/></svg>;
+    const IconClose = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>;
+    const IconMapPin = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>;
+    const IconQr = () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>;
+    const IconBell = () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>;
+    const IconSparkles = () => <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>;
+
+    function App() {
+      const [activeView, setActiveView] = useState('overview');
+      const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+      const navItems = [
+        { id: 'overview', label: 'Dashboard Overview', icon: IconDashboard, badge: 'Live' },
+        { id: 'logs', label: 'Attendance Records', icon: IconClock },
+        { id: 'analytics', label: 'Analytics & Insights', icon: IconAnalytics },
+        { id: 'team', label: 'Team Directory', icon: IconUsers, count: '24' },
+        { id: 'settings', label: 'System Settings', icon: IconSettings }
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col md:flex-row antialiased">
+          {/* Mobile Backdrop */}
+          {isMobileOpen && (
+            <div 
+              className="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm md:hidden"
+              onClick={() => setIsMobileOpen(false)}
+            />
+          )}
+
+          {/* Sidebar Navigation */}
+          <aside className={`
+            fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-900/95 backdrop-blur-xl border-r border-slate-800/80 
+            flex flex-col justify-between transition-transform duration-300
+            md:translate-x-0 ${isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'}
+          `}>
+            <div>
+              <div className="h-20 px-6 flex items-center justify-between border-b border-slate-800/80">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-600/20">
+                    <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-black text-cyan-400 text-sm">
+                      AX
+                    </div>
+                  </div>
+                  <div>
+                    <h1 className="font-extrabold text-lg text-white tracking-tight leading-tight flex items-center gap-1.5">
+                      AttendX <span className="text-xs px-1.5 py-0.5 rounded bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 font-semibold">Pro</span>
+                    </h1>
+                    <p className="text-xs text-slate-400 font-medium">Team Pulse Dashboard</p>
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => setIsMobileOpen(false)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 md:hidden"
+                >
+                  <IconClose />
+                </button>
+              </div>
+
+              <nav className="p-4 space-y-1.5">
+                <div className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Core Modules
+                </div>
+
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeView === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveView(item.id);
+                        setIsMobileOpen(false);
+                      }}
+                      className={`
+                        w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-medium text-sm transition-all duration-200 group
+                        ${isActive 
+                          ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white shadow-lg shadow-indigo-600/30 font-semibold scale-[1.02]' 
+                          : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                        }
+                      `}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <span className={isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-indigo-400'}>
+                          <Icon />
+                        </span>
+                        <span>{item.label}</span>
+                      </div>
+
+                      <div className="flex items-center space-x-1.5">
+                        {item.badge && (
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-300/30' : 'bg-cyan-400/10 text-cyan-400 border border-cyan-400/20'}`}>
+                            {item.badge}
+                          </span>
+                        )}
+                        {item.count && (
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? 'bg-indigo-800 text-indigo-100' : 'bg-slate-800 text-slate-400'}`}>
+                            {item.count}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-4 m-4 rounded-2xl bg-slate-900 border border-slate-800">
+              <div className="flex items-center space-x-3 mb-2">
+                <div className="p-2 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/20">
+                  <IconSparkles />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-200">Attendance Shell</p>
+                  <p className="text-[11px] text-cyan-400 font-medium">grid-cols-1 md:grid-cols-2 lg:grid-cols-3</p>
+                </div>
+              </div>
+              <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+                <div className="bg-gradient-to-r from-indigo-600 via-cyan-400 to-emerald-400 h-full w-[100%] rounded-full animate-pulse" />
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Content Area */}
+          <div className="flex-1 flex flex-col min-w-0 md:pl-72">
+            {/* Header */}
+            <header className="sticky top-0 z-30 h-20 bg-slate-900/80 backdrop-blur-xl border-b border-slate-800/80 px-4 md:px-8 flex items-center justify-between">
+              <div className="flex items-center space-x-3 md:space-x-4">
+                <button
+                  onClick={() => setIsMobileOpen(true)}
+                  className="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-950 border border-slate-800 md:hidden"
+                >
+                  <IconMenu />
+                </button>
+                <div>
+                  <h2 className="text-lg md:text-xl font-bold text-white tracking-tight">
+                    {activeView === 'overview' ? 'Dashboard Overview' : activeView === 'logs' ? 'Attendance Ledger' : activeView === 'analytics' ? 'Analytics & Insights' : activeView === 'team' ? 'Team Directory' : 'System Settings'}
+                  </h2>
+                  <p className="text-xs text-slate-400 hidden sm:block">Attendance monitoring & module integration shell</p>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-3">
+                <div className="hidden md:block text-xs px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 font-medium">
+                  Aug 8, 2026
+                </div>
+                <button className="relative p-2.5 rounded-xl text-slate-300 bg-slate-950 border border-slate-800">
+                  <IconBell />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
+                </button>
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 p-0.5">
+                  <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center text-xs font-bold text-white">AD</div>
+                </div>
+              </div>
+            </header>
+
+            {/* View Body */}
+            <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+              {activeView === 'overview' && <OverviewView />}
+              {activeView === 'logs' && <LogsView />}
+              {activeView === 'analytics' && <AnalyticsView />}
+              {activeView === 'team' && <TeamView />}
+              {activeView === 'settings' && <SettingsView />}
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Overview View with MANDATORY Grid: grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ---
+    function OverviewView() {
+      return (
+        <div className="space-y-6">
+          {/* Stats Bar */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="glass-card p-4 rounded-2xl border border-slate-800">
+              <p className="text-xs text-slate-400 font-semibold uppercase">Total Roster</p>
+              <h3 className="text-2xl font-extrabold text-white mt-1">128 Staff</h3>
+              <span className="text-[10px] text-indigo-300 bg-indigo-600/20 px-2 py-0.5 rounded border border-indigo-500/30 mt-2 inline-block">+4 this week</span>
+            </div>
+            <div className="glass-card p-4 rounded-2xl border border-slate-800">
+              <p className="text-xs text-slate-400 font-semibold uppercase">Present Today</p>
+              <h3 className="text-2xl font-extrabold text-white mt-1">112 Present</h3>
+              <span className="text-[10px] text-cyan-300 bg-cyan-400/20 px-2 py-0.5 rounded border border-cyan-400/30 mt-2 inline-block">87.5% Rate</span>
+            </div>
+            <div className="glass-card p-4 rounded-2xl border border-slate-800">
+              <p className="text-xs text-slate-400 font-semibold uppercase">Late Arrivals</p>
+              <h3 className="text-2xl font-extrabold text-white mt-1">9 Late</h3>
+              <span className="text-[10px] text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 mt-2 inline-block">Grace &gt; 9:15 AM</span>
+            </div>
+            <div className="glass-card p-4 rounded-2xl border border-slate-800">
+              <p className="text-xs text-slate-400 font-semibold uppercase">Absent</p>
+              <h3 className="text-2xl font-extrabold text-white mt-1">7 Absent</h3>
+              <span className="text-[10px] text-red-300 bg-red-500/20 px-2 py-0.5 rounded border border-red-500/30 mt-2 inline-block">Requires Action</span>
+            </div>
+          </div>
+
+          <div className="pb-2 border-b border-slate-800 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-white">Integrated Team Component Grid</h2>
+            <span className="text-xs font-mono text-cyan-400 bg-slate-900 px-3 py-1 rounded-xl border border-slate-800">
+              grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3
+            </span>
+          </div>
+
+          {/* MANDATORY RESPONSIVE GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            {/* Member A */}
+            <PlaceholderCard 
+              member="Member A" 
+              title="Attendance Clock-In Logger" 
+              desc="Biometric & manual timestamping clock-in widget."
+              badgeStyle="bg-indigo-600 text-white"
+              borderStyle="hover:border-indigo-500/60"
+              btnStyle="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border-indigo-500/30"
+              actionLabel="Simulate Clock-In"
+            >
+              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                <div className="text-xs text-slate-300 font-medium flex justify-between">
+                  <span>GPS Status: <strong className="text-emerald-400">Verified</strong></span>
+                  <span className="text-cyan-400 font-mono">08:58 AM</span>
+                </div>
+                <button className="w-full py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition-all">
+                  Punch In Now
+                </button>
+              </div>
+            </PlaceholderCard>
+
+            {/* Member B */}
+            <PlaceholderCard 
+              member="Member B" 
+              title="Live Geofence Location Tracker" 
+              desc="GPS boundary lock verifying radius before check-in."
+              badgeStyle="bg-cyan-400 text-slate-950 font-bold"
+              borderStyle="hover:border-cyan-400/60"
+              btnStyle="bg-cyan-400/20 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 border-cyan-400/30"
+              actionLabel="Verify Geofence"
+            >
+              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs space-y-1">
+                <p className="text-cyan-300 font-semibold">Campus Zone #01 (Radius 150m)</p>
+                <p className="text-slate-400 text-[11px]">Distance: 24 meters to target center</p>
+              </div>
+            </PlaceholderCard>
+
+            {/* Member C */}
+            <PlaceholderCard 
+              member="Member C" 
+              title="Daily Stats & Summary Analytics" 
+              desc="Real-time check-in velocity and punctuality breakdown."
+              badgeStyle="bg-cyan-400 text-slate-950 font-bold"
+              borderStyle="hover:border-cyan-400/60"
+              btnStyle="bg-cyan-400/20 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 border-cyan-400/30"
+              actionLabel="Refresh Analytics"
+            >
+              <div className="space-y-1.5">
+                <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                  <div className="bg-gradient-to-r from-indigo-600 to-cyan-400 h-full w-[87.5%]" />
+                </div>
+                <div className="flex justify-between text-[11px] text-slate-400">
+                  <span>87.5% Attendance Goal</span>
+                  <span className="text-emerald-400 font-bold">On Track</span>
+                </div>
+              </div>
+            </PlaceholderCard>
+
+            {/* Member D */}
+            <PlaceholderCard 
+              member="Member D" 
+              title="QR Code Scanner & Kiosk" 
+              desc="High speed dynamic QR token scanner for lobby kiosk."
+              badgeStyle="bg-indigo-600 text-white"
+              borderStyle="hover:border-indigo-500/60"
+              btnStyle="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border-indigo-500/30"
+              actionLabel="Generate QR Code"
+            >
+              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs font-mono text-cyan-400 flex justify-between items-center">
+                <span>TOKEN_#90214</span>
+                <span className="text-[10px] bg-cyan-950 px-2 py-0.5 rounded text-cyan-300">Active (45s)</span>
+              </div>
+            </PlaceholderCard>
+
+            {/* Member E */}
+            <PlaceholderCard 
+              member="Member E" 
+              title="Team Roster & Absence Flags" 
+              desc="Live roster exception handling and leave trigger queue."
+              badgeStyle="bg-red-500 text-white"
+              borderStyle="hover:border-red-500/60"
+              btnStyle="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white border-red-500/30"
+              actionLabel="Review 7 Flags"
+            >
+              <div className="p-2.5 bg-slate-950 rounded-xl border border-red-500/30 text-xs text-red-300 flex justify-between items-center">
+                <span>Alex Rivera (DevOps)</span>
+                <span className="text-[10px] font-bold bg-red-500/30 px-1.5 py-0.5 rounded">Unexcused</span>
+              </div>
+            </PlaceholderCard>
+
+            {/* Member F */}
+            <PlaceholderCard 
+              member="Member F" 
+              title="Shift & Overtime Scheduler" 
+              desc="Shift assignment matrix with overtime validation."
+              badgeStyle="bg-indigo-600 text-white"
+              borderStyle="hover:border-indigo-500/60"
+              btnStyle="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border-indigo-500/30"
+              actionLabel="Manage Shifts"
+            >
+              <div className="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300 flex justify-between">
+                <span>Shift Alpha (Morning)</span>
+                <span className="text-cyan-400 font-bold">84 Roster</span>
+              </div>
+            </PlaceholderCard>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- Modular Card Component with Hover Effects & Smooth Transitions ---
+    function PlaceholderCard({ member, title, desc, badgeStyle, borderStyle, btnStyle, actionLabel, children }) {
+      const [count, setCount] = useState(0);
+      const [status, setStatus] = useState('Idle');
+
+      const trigger = () => {
+        setCount(prev => prev + 1);
+        setStatus('Triggered');
+        setTimeout(() => setStatus('Idle'), 1500);
+      };
+
+      return (
+        <div className={`glass-card p-5 rounded-2xl border border-slate-800 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${borderStyle} group relative overflow-hidden`}>
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${badgeStyle} uppercase tracking-wider`}>
+                {member}
+              </span>
+              <span className="text-[11px] text-slate-400 font-mono">Slot Ready</span>
+            </div>
+
+            <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors">{title}</h3>
+            <p className="text-xs text-slate-400 mt-1 mb-4">{desc}</p>
+
+            {children}
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <span className="text-[11px] text-slate-400">State: <strong className="text-cyan-300 font-mono">{status} ({count})</strong></span>
+            <button 
+              onClick={trigger}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${btnStyle}`}
+            >
+              ⚡ {actionLabel}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function LogsView() {
+      return (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">Attendance Ledger & Logs</h2>
+          <p className="text-xs text-slate-400">Filtered real-time audit ledger.</p>
+          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-cyan-300">
+            [08:52 AM] Sarah Chen - Check In (Geofence Verified)<br/>
+            [08:58 AM] Marcus Vance - Check In (QR Scanner Kiosk #1)<br/>
+            [09:14 AM] Elena Rostova - Check In (Web App Punch - Grace Period)
+          </div>
+        </div>
+      );
+    }
+
+    function AnalyticsView() {
+      return (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">Analytics Dashboard</h2>
+          <p className="text-xs text-slate-400">Weekly rate progression & punctuality charts.</p>
+        </div>
+      );
+    }
+
+    function TeamView() {
+      return (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">Team Directory</h2>
+          <p className="text-xs text-slate-400">24 Active members roster status.</p>
+        </div>
+      );
+    }
+
+    function SettingsView() {
+      return (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">System Settings</h2>
+          <p className="text-xs text-slate-400">Geofence radius: 150m | Grace window: 15 mins</p>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
