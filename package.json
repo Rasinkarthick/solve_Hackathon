@@ -1,11 +1,11 @@
 {
-  "name": "attendance-dashboard",
+  "name": "live-attendance-curriculum-dashboard",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node init && vite",
+    "build": "node init && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
