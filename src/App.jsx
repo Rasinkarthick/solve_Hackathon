@@ -1,68 +1,86 @@
-import React, { useState } from 'react';
-import Sidebar from './components/Sidebar';
-import Header from './components/Header';
+import React from 'react';
+import { AppStateProvider, useAppState } from './context/AppStateContext';
+import { Navbar } from './components/Layout/Navbar';
+import { Sidebar } from './components/Layout/Sidebar';
+import { OverviewDashboard } from './components/Dashboard/OverviewDashboard';
+import { AttendanceDashboard } from './components/Attendance/AttendanceDashboard';
+import { CurriculumManager } from './components/Curriculum/CurriculumManager';
+import { ActivityTracker } from './components/Activity/ActivityTracker';
 import OverviewView from './views/OverviewView';
 import AttendanceLogsView from './views/AttendanceLogsView';
 import AnalyticsView from './views/AnalyticsView';
 import TeamView from './views/TeamView';
 import SettingsView from './views/SettingsView';
+import { Toast } from './components/UI/Toast';
 
-const viewLabels = {
-  overview: 'Dashboard Overview',
-  logs: 'Attendance Ledger',
-  analytics: 'Analytics & Insights',
-  team: 'Team Directory',
-  settings: 'System Settings'
+const DashboardContent = () => {
+  const { activeTab, isLoading } = useAppState();
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="h-32 rounded-3xl skeleton"></div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="h-24 rounded-2xl skeleton"></div>
+          <div className="h-24 rounded-2xl skeleton"></div>
+          <div className="h-24 rounded-2xl skeleton"></div>
+          <div className="h-24 rounded-2xl skeleton"></div>
+        </div>
+        <div className="h-96 rounded-3xl skeleton"></div>
+      </div>
+    );
+  }
+
+  switch (activeTab) {
+    case 'attendance':
+      return <AttendanceDashboard />;
+    case 'curriculum':
+      return <CurriculumManager />;
+    case 'activity':
+      return <ActivityTracker />;
+    case 'team-grid':
+      return <OverviewView />;
+    case 'logs':
+      return <AttendanceLogsView />;
+    case 'analytics':
+      return <AnalyticsView />;
+    case 'team':
+      return <TeamView />;
+    case 'settings':
+      return <SettingsView />;
+    case 'dashboard':
+    default:
+      return <OverviewDashboard />;
+  }
 };
 
 export default function App() {
-  const [activeView, setActiveView] = useState('overview');
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-
-  const renderCurrentView = () => {
-    switch (activeView) {
-      case 'overview':
-        return <OverviewView />;
-      case 'logs':
-        return <AttendanceLogsView />;
-      case 'analytics':
-        return <AnalyticsView />;
-      case 'team':
-        return <TeamView />;
-      case 'settings':
-        return <SettingsView />;
-      default:
-        return <OverviewView />;
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row antialiased selection:bg-cyan-400 selection:text-slate-950">
-      {/* Sidebar Navigation */}
-      <Sidebar 
-        activeView={activeView}
-        setActiveView={setActiveView}
-        isMobileOpen={isMobileOpen}
-        setIsMobileOpen={setIsMobileOpen}
-      />
+    <AppStateProvider>
+      <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+        
+        {/* Navigation Header */}
+        <Navbar />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 md:pl-72 transition-all duration-300">
-        {/* Header Bar */}
-        <Header 
-          setIsMobileOpen={setIsMobileOpen}
-          activeViewLabel={viewLabels[activeView] || 'Dashboard'}
-        />
+        {/* Main Body Layout */}
+        <div className="flex-1 max-w-7xl w-full mx-auto flex items-start">
+          
+          {/* Sidebar Drawer / Navigation */}
+          <Sidebar />
 
-        {/* View Content Body */}
-        <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {renderCurrentView()}
-        </main>
+          {/* Main Workspace View */}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
+            <DashboardContent />
+          </main>
+        </div>
+
+        {/* Global Toast Notification */}
+        <Toast />
 
         {/* Footer */}
-        <footer className="px-4 md:px-8 py-4 border-t border-slate-900 bg-slate-950 text-center text-xs text-slate-500">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 max-w-7xl mx-auto">
-            <span>© 2026 Attendance Tracking System • Team Dashboard Shell</span>
+        <footer className="border-t border-slate-900 py-4 text-center text-xs text-slate-500 glass-header mt-auto">
+          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>EduPulse & AttendX Dashboard &copy; 2026 Live Sprint Integration</span>
             <div className="flex items-center space-x-3 text-[11px]">
               <span className="text-indigo-400">Primary: Indigo-600</span>
               <span>•</span>
@@ -72,7 +90,8 @@ export default function App() {
             </div>
           </div>
         </footer>
+
       </div>
-    </div>
+    </AppStateProvider>
   );
 }
