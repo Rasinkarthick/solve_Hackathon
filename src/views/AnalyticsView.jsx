@@ -97,7 +97,7 @@ export default function AnalyticsView() {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-slate-400 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span> Unexcused Late (>15m)
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span> Unexcused Late (&gt;15m)
               </span>
               <span className="font-bold text-red-400">5.5%</span>
             </div>
